@@ -1,0 +1,28 @@
+name: Issue 57 browser verification
+
+on:
+  push:
+    branches: ['test/issue-57-browser']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run Chromium fixtures and download smoke test
+        run: python3 .github/issue-57-check.py
+      - name: Upload synthetic test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-57-browser-evidence
+          path: issue-57-evidence/
+          if-no-files-found: warn
+          retention-days: 7
